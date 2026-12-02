@@ -1,0 +1,308 @@
+<div class="viz-dotted-background">
+  <section id="wancom-cdn-demand" aria-label="WANCOM CDN Demand Planner preview">
+    <header class="wd-brand">
+      <span class="wd-logo" aria-hidden="true">W</span>
+      <span>WANCOM <span class="wd-brand-divider"></span> <small>Admin portal</small></span>
+    </header>
+    <main class="wd-content">
+      <header class="wd-header">
+        <div>
+          <h1>CDN Demand &amp; Edge Planner</h1>
+          <p>Karachi, Islamabad and Rawalpindi</p>
+        </div>
+        <span class="wd-tag">Synthetic scenario preview</span>
+      </header>
+      <div class="wd-controls">
+        <label>Application
+          <select data-app>
+            <option value="youtube">YouTube</option>
+            <option value="netflix">Netflix</option>
+            <option value="updates">Software updates</option>
+          </select>
+        </label>
+        <label>Forecast window
+          <select data-window>
+            <option value="24">Next 24 hours</option>
+            <option value="7">Next 7 days</option>
+          </select>
+        </label>
+      </div>
+      <div class="wd-panels">
+        <section class="wd-panel wd-map">
+          <h2>City demand ranking</h2>
+          <svg class="wd-map-svg" viewBox="0 0 325 234" role="img" aria-labelledby="wd-map-name">
+            <title id="wd-map-name">Pakistani city locations and forecast demand ranking</title>
+            <path class="wd-boundary" d="M148.1,0L142,13.8L132.1,10.3L124.8,10.2L125.2,0.1L125,0L148.1,0Z"/>
+            <path class="wd-boundary" d="M0,212.5L5.4,216.3L15,218.2L22.8,220.8L28.7,229L32.2,233.7L33,234L0,234Z"/>
+            <path class="wd-boundary" d="M163.9,234L161.9,231.1L146.5,219L155.3,209.4L184.1,209.5L181.5,197.1L174.1,189.7L172.7,178.5L164.1,171.9L178.5,156.4L193.7,157.5L207.4,141.9L215.7,126.7L228.4,111.4L228.2,100.5L239.3,91.5L228.8,83.9L224.2,73.3L219.6,59.4L226,52.6L245.9,56.5L260.5,54.1L273.1,40.7L287.2,59.4L285.9,72.3L291.1,80.3L290.7,88.2L281.3,86.1L284.9,103.2L297.8,112.9L316,123.5L307.7,130.4L302.6,144.4L315.3,150.1L325,155.8L325,234Z"/>
+            <path class="wd-boundary" d="M325,155.8L315.3,150.1L302.6,144.4L307.7,130.4L316,123.5L321.5,119.9L325,121.5L325,155.8Z"/>
+            <path class="wd-boundary" d="M186.8,0L186.7,0.4L190.6,1.2L189.4,15.1L194.6,20.5L199.2,17L205,15.4L213.2,8L222.2,9.2L235.7,9.3L238,14L230.4,15.8L223.7,18.9L208.7,20.8L194.6,24.2L187,31.3L190.1,38.1L191.6,46.1L185,52.8L185.6,59L182,64.7L169.5,64.2L174.7,74.6L166.3,78.5L160.8,87.9L161.5,97.2L156.4,101.6L151.5,100.1L141.5,102.2L140.1,106.4L130.3,106.4L123,115.1L122.6,128L105.5,134.3L96.4,132.9L93.8,136.2L85.9,134.3L72.8,136.6L50.9,128.9L62.8,115.1L61.7,105.3L51.8,102.7L50.7,92.9L46.4,80.5L52,71.9L46.3,69.6L49.9,58.1L55.3,38.1L68.6,44.2L78.5,42.1L81.3,34.8L91.6,32.4L99,27.4L101.6,14.3L112.6,11.2L114.7,5.3L120.9,9.7L124.8,10.2L124.8,10.2L132.1,10.3L142,13.8L146,15.8L155.5,10.5L159.9,13.7L164.1,6.2L172,6.5L174,4.1L174.8,0L186.8,0Z"/>
+            <path class="wd-boundary" d="M233.8,0L235.7,9.3L222.2,9.2L213.2,8L205,15.4L199.2,17L194.6,20.5L189.4,15.1L190.6,1.2L186.7,0.4L186.8,0L233.8,0ZM174.8,0L174,4.1L172,6.5L164.1,6.2L159.9,13.7L155.5,10.5L146,15.8L142,13.8L142,13.8L148.1,0L174.8,0Z"/>
+            <path class="wd-boundary" d="M125,0L125.2,0.1L124.8,10.2L120.9,9.7L114.7,5.3L112.6,11.2L101.6,14.3L99,27.4L91.6,32.4L81.3,34.8L78.5,42.1L68.6,44.2L55.3,38.1L54.1,24.5L44.4,23.9L29.4,9.4L18.9,7.6L5.9,0L125,0Z"/>
+            <path class="wd-boundary" d="M5.9,0L18.9,7.6L29.4,9.4L44.4,23.9L54.1,24.5L55.3,38.1L49.9,58.1L46.3,69.6L52,71.9L46.4,80.5L50.7,92.9L51.8,102.7L61.7,105.3L62.8,115.1L50.9,128.9L57.4,136.8L62.6,145.8L75.2,152.4L75.5,165.5L81.8,167.8L82.9,174.6L64,182.2L59,199.1L34.4,194.7L20.1,191.3L5.3,189.5L0,172.4L0,0Z"/>
+            <path class="wd-boundary" d="M325,121.5L321.5,119.9L316,123.5L297.8,112.9L284.9,103.2L281.3,86.1L290.7,88.2L291.1,80.3L285.9,72.3L287.2,59.4L273.1,40.7L251.6,34.1L247.7,21.6L238,14L235.7,9.3L233.8,0L325,0Z"/>
+            <path class="wd-country" d="M273.1,40.7L260.5,54.1L245.9,56.5L226,52.6L219.6,59.4L224.2,73.3L228.8,83.9L239.3,91.5L228.2,100.5L228.4,111.4L215.7,126.7L207.4,141.9L193.7,157.5L178.5,156.4L164.1,171.9L172.7,178.5L174.1,189.7L181.5,197.1L184.1,209.5L155.3,209.4L146.5,219L136.9,215.4L133,205L122.9,194L98.8,196.8L77.5,197L59,199.1L64,182.2L82.9,174.6L81.8,167.8L75.5,165.5L75.2,152.4L62.6,145.8L57.4,136.8L50.9,128.9L72.8,136.6L85.9,134.3L93.8,136.2L96.4,132.9L105.5,134.3L122.6,128L123,115.1L130.3,106.4L140.1,106.4L141.5,102.2L151.5,100.1L156.4,101.6L161.5,97.2L160.8,87.9L166.3,78.5L174.7,74.6L169.5,64.2L182,64.7L185.6,59L185,52.8L191.6,46.1L190.1,38.1L187,31.3L194.6,24.2L208.7,20.8L223.7,18.9L230.4,15.8L238,14L247.7,21.6L251.6,34.1Z"/>
+            <g class="wd-marker" data-marker="0"><line x1="131.3" y1="202.2" x2="119.8" y2="195.7"/><circle cx="131.3" cy="202.2" r="3.2"/><text x="116.3" y="197.2" text-anchor="end">Karachi</text></g>
+            <g class="wd-marker" data-marker="1"><line x1="210.3" y1="68.9" x2="222.6" y2="60.3"/><circle cx="210.3" cy="68.9" r="3.2"/><text x="226.3" y="60.9" text-anchor="start">Islamabad</text></g>
+            <g class="wd-marker" data-marker="2"><line x1="210.4" y1="70.8" x2="222.7" y2="85.2"/><circle cx="210.4" cy="70.8" r="3.2"/><text x="226.4" y="94.8" text-anchor="start">Rawalpindi</text></g>
+          </svg>
+          <ol data-ranks class="wd-ranks" aria-label="Cities ranked by forecast demand"></ol>
+        </section>
+        <div class="wd-detail">
+          <section class="wd-panel">
+            <div class="wd-chart-header">
+              <div><h2 data-chart-title>Karachi traffic outlook</h2><p data-interval>Downloaded GB per hour · PKT</p></div>
+              <div class="wd-legend" aria-hidden="true">
+                <span><i class="wd-key observed"></i> Simulated history</span>
+                <span><i class="wd-key predicted"></i> Example forecast</span>
+              </div>
+            </div>
+            <div class="wd-canvas-frame">
+              <canvas data-chart role="img" aria-label="Simulated history and example forecast"></canvas>
+            </div>
+          </section>
+          <section class="wd-panel wd-decision" aria-live="polite">
+            <div class="wd-decision-icon"><i data-lucide="server" aria-hidden="true"></i></div>
+            <div>
+              <p class="wd-decision-label">Edge site to investigate</p>
+              <h2 data-candidate>Karachi</h2>
+              <p data-summary></p>
+              <p class="wd-requirement">Deployment inputs: measured latency, capacity and cost.</p>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </section>
+</div>
+<style>
+  #wancom-cdn-demand {
+    color-scheme: light dark;
+    --wd-bg: light-dark(#f2f6f4, #0b1719);
+    --wd-surface: light-dark(#fff, #102124);
+    --wd-text: light-dark(#152e2b, #ecf6f3);
+    --wd-muted: light-dark(#42625d, #a9c4be);
+    --wd-line: light-dark(#cfded9, #28423e);
+    --wd-teal: light-dark(#00796b, #75e1c7);
+    --wd-history: light-dark(#546e7e, #a8bac9);
+    --wd-soft: light-dark(#e1f3ed, #143830);
+    --wd-mapwater: light-dark(#ecf4f7, #0f2429);
+    --wd-neighbor: light-dark(#e5ece6, #213432);
+    --wd-country: light-dark(#c5e8dd, #24564b);
+    border: 1px solid var(--wd-line);
+    border-radius: 14px;
+    overflow: hidden;
+    background: var(--wd-bg);
+    color: var(--wd-text);
+    font: 14px/1.45 system-ui, -apple-system, sans-serif;
+  }
+  #wancom-cdn-demand *, #wancom-cdn-demand *::before, #wancom-cdn-demand *::after { box-sizing: border-box; }
+  #wancom-cdn-demand h1, #wancom-cdn-demand h2, #wancom-cdn-demand p { margin: 0; }
+  #wancom-cdn-demand h1 { font-size: clamp(21px, 3.3vw, 30px); line-height: 1.14; letter-spacing: -0.04em; }
+  #wancom-cdn-demand h2 { font-size: 16px; font-weight: 650; letter-spacing: -0.018em; }
+  #wancom-cdn-demand p, #wancom-cdn-demand small { color: var(--wd-muted); }
+  #wancom-cdn-demand .wd-brand { display:flex; align-items:center; gap:10px; min-height: 49px; padding: 0 18px; background:var(--wd-surface); border-bottom:1px solid var(--wd-line); font-weight:700; letter-spacing:.024em; }
+  #wancom-cdn-demand .wd-brand small { font-size: 12px; font-weight: 500; letter-spacing: 0; }
+  #wancom-cdn-demand .wd-logo { color: var(--wd-teal); display:grid; place-items:center; width:26px; height:26px; background:var(--wd-soft); border-radius:7px; font: italic 760 17px/1 system-ui,sans-serif; }
+  #wancom-cdn-demand .wd-brand-divider { display:inline-block; height:12px; margin:0 7px; border-left:1px solid var(--wd-line); vertical-align:-1px; }
+  #wancom-cdn-demand .wd-content { padding: 18px; display:grid; gap: 16px; }
+  #wancom-cdn-demand .wd-header { display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; justify-content:space-between; }
+  #wancom-cdn-demand .wd-header p { margin-top: 5px; }
+  #wancom-cdn-demand .wd-tag { padding:4px 9px; border-radius:999px; background:var(--wd-soft); color:var(--wd-teal); font-size:12px; font-weight:650; }
+  #wancom-cdn-demand .wd-controls { display:flex; flex-wrap:wrap; gap:8px 12px; }
+  #wancom-cdn-demand .wd-controls label { display:grid; gap:4px; color:var(--wd-muted); font-size:12px; font-weight:650; min-width: 142px; }
+  #wancom-cdn-demand select { width:100%; padding:7px 10px; background:var(--wd-surface); border:1px solid var(--wd-line); border-radius:7px; color:var(--wd-text); font:inherit; font-size:14px; font-weight:550; }
+  #wancom-cdn-demand .wd-panels { display:grid; grid-template-columns:minmax(0,.95fr) minmax(0,1.25fr); gap:12px; align-items:start; }
+  #wancom-cdn-demand .wd-detail { display:grid; min-width:0; gap:12px; }
+  #wancom-cdn-demand .wd-panel { min-width:0; background:var(--wd-surface); border:1px solid var(--wd-line); border-radius:10px; padding:13px; }
+  #wancom-cdn-demand .wd-map-svg { display:block; width:100%; height:clamp(176px,31vw,245px); margin-top:9px; border-radius:7px; overflow:hidden; background:var(--wd-mapwater); }
+  #wancom-cdn-demand .wd-boundary { fill:var(--wd-neighbor); stroke:var(--wd-line); stroke-width:0.8; }
+  #wancom-cdn-demand .wd-country { fill:var(--wd-country); stroke:var(--wd-teal); stroke-width:1; }
+  #wancom-cdn-demand .wd-marker circle { fill:var(--wd-surface); stroke:var(--wd-teal); stroke-width:1.5; transition:r .2s; }
+  #wancom-cdn-demand .wd-marker line { stroke:var(--wd-teal); stroke-width:1.1; }
+  #wancom-cdn-demand .wd-marker.is-lead circle { fill:var(--wd-teal); r:5; }
+  #wancom-cdn-demand .wd-marker text { font: 600 12px system-ui,sans-serif; fill:var(--wd-text); stroke:var(--wd-mapwater); stroke-width:3; stroke-linejoin:round; paint-order:stroke; }
+  #wancom-cdn-demand .wd-ranks { margin:8px 0 0; padding:0; list-style:none; }
+  #wancom-cdn-demand .wd-ranks li + li { border-top:1px solid var(--wd-line); }
+  #wancom-cdn-demand .wd-row { width:100%; display:grid; grid-template-columns:24px minmax(0,1fr) auto; align-items:center; gap:6px; padding:6px; min-height:35px; border:0; border-radius:5px; background:transparent; color:var(--wd-text); text-align:left; font:inherit; }
+  #wancom-cdn-demand .wd-row:hover, #wancom-cdn-demand .wd-row[aria-pressed="true"] { background:var(--wd-soft); }
+  #wancom-cdn-demand .wd-position { color:var(--wd-muted); font-size:12px; }
+  #wancom-cdn-demand .wd-volume { font-variant-numeric:tabular-nums; font-weight:620; white-space:nowrap; }
+  #wancom-cdn-demand .wd-chart-header { display:flex; align-items:flex-start; flex-wrap:wrap; gap:7px 13px; justify-content:space-between; }
+  #wancom-cdn-demand .wd-chart-header p { font-size:12px; margin-top:2px; }
+  #wancom-cdn-demand .wd-legend { display:flex; gap:4px 11px; flex-wrap:wrap; color:var(--wd-muted); font-size:12px; }
+  #wancom-cdn-demand .wd-legend span { display:inline-flex; align-items:center; gap:5px; }
+  #wancom-cdn-demand .wd-key { height:0; width:14px; border-top:2px solid var(--wd-history); }
+  #wancom-cdn-demand .wd-key.predicted { border-color:var(--wd-teal); border-top-style:dashed; }
+  #wancom-cdn-demand .wd-canvas-frame { position:relative; height: 188px; margin-top:6px; }
+  #wancom-cdn-demand canvas { display:block; width:100%; height:100%; }
+  #wancom-cdn-demand .wd-decision { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:start; gap:10px; background:var(--wd-soft); }
+  #wancom-cdn-demand .wd-decision-icon { color:var(--wd-teal); padding-top:1px; }
+  #wancom-cdn-demand .wd-decision-label { font-size:12px; font-weight:650; }
+  #wancom-cdn-demand .wd-decision h2 { font-size:20px; margin-top:1px; }
+  #wancom-cdn-demand .wd-decision [data-summary] { color:var(--wd-text); margin-top:4px; }
+  #wancom-cdn-demand .wd-requirement { font-size:12px; margin-top:6px; }
+  @media (max-width: 650px) {
+    #wancom-cdn-demand .wd-panels { grid-template-columns:1fr; }
+    #wancom-cdn-demand .wd-content { padding:12px; gap:12px; }
+    #wancom-cdn-demand .wd-map-svg { height:225px; }
+  }
+  @media (max-width: 359px) {
+    #wancom-cdn-demand .wd-controls label { min-width:0; flex:1; }
+    #wancom-cdn-demand select { padding-left:5px; }
+    #wancom-cdn-demand .wd-marker text { font-size:14px; }
+  }
+  @media (prefers-reduced-motion: reduce) { #wancom-cdn-demand .wd-marker circle { transition:none; } }
+</style>
+<script>
+(() => {
+  const root = document.getElementById('wancom-cdn-demand');
+  const app = root.querySelector('[data-app]');
+  const horizon = root.querySelector('[data-window]');
+  const ranks = root.querySelector('[data-ranks]');
+  const chart = root.querySelector('[data-chart]');
+  const ctx = chart.getContext('2d');
+  const names = ['Karachi', 'Islamabad', 'Rawalpindi'];
+  const profile = {
+    youtube: { intensity: [1.7, 1.12, .95], peak: 21, dayShape: [1, .96, .99, 1.03, 1.11, 1.26, 1.19] },
+    netflix: { intensity: [1.11, 1.45, .87], peak: 22, dayShape: [.96, .92, .97, 1, 1.17, 1.35, 1.24] },
+    updates: { intensity: [.65, .77, .98], peak: 14, dayShape: [1.14, 1.06, 1.17, 1.04, .92, .82, .84] },
+  };
+  let selected = 0;
+  let series = [];
+  const fmt = new Intl.NumberFormat('en', { maximumFractionDigits: 1 });
+
+  function getSeries() {
+    const scenario = profile[app.value];
+    const daily = horizon.value === '7';
+    return scenario.intensity.map((intensity, city) => {
+      const hourly = Array.from({ length: 24 }, (_, h) => {
+        const distance = Math.min(Math.abs(h - scenario.peak), 24 - Math.abs(h - scenario.peak));
+        const latePeak = Math.exp(-0.5 * (distance / 2.9) ** 2);
+        const midday = Math.exp(-0.5 * ((h - 13) / 3) ** 2);
+        return intensity * (.35 + 2.5 * latePeak + .59 * midday + .11 * Math.sin(h * 1.4 + city));
+      });
+      const perDay = hourly.reduce((a,b) => a+b, 0);
+      const model = daily ? scenario.dayShape.map(factor => perDay * factor) : hourly;
+      const observed = model.map((v,i) => v * (.93 + .12 * Math.sin(i * 1.26 + city) + .05 * Math.cos(i * .74)));
+      return { city, model, observed, total: model.reduce((a,b) => a+b, 0) };
+    });
+  }
+
+  function paint() {
+    const { width, height } = chart.getBoundingClientRect();
+    if (width < 1 || height < 1 || !series.length) return;
+    const ratio = window.devicePixelRatio || 1;
+    chart.width = Math.round(width * ratio);
+    chart.height = Math.round(height * ratio);
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    const swatch = document.createElement('span');
+    swatch.hidden = true;
+    root.append(swatch);
+    const colors = {};
+    for (const name of ['--wd-line', '--wd-muted', '--wd-history', '--wd-teal']) {
+      swatch.style.color = 'var(' + name + ')';
+      colors[name] = getComputedStyle(swatch).color;
+    }
+    swatch.remove();
+    const color = name => colors[name];
+    const { model, observed } = series[selected];
+    const peak = Math.max(...model, ...observed);
+    const step = Math.ceil(peak / 3);
+    const start = 37, top = 17, end = width - 15, bottom = height - 27;
+    const range = step * 3;
+    const x = i => start + (end - start) * i / (model.length - 1);
+    const y = v => bottom - (bottom - top) * v / range;
+    ctx.font = '12px system-ui';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    for (let i = 0; i <= 3; i++) {
+      const v = i * step;
+      ctx.strokeStyle = color('--wd-line');
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(start,y(v)); ctx.lineTo(end,y(v)); ctx.stroke();
+      ctx.fillStyle = color('--wd-muted');
+      ctx.fillText(String(v), start - 7, y(v));
+    }
+    const ticks = horizon.value === '7' ? [[0,'Day 1'],[3,'Day 4'],[6,'Day 7']] :
+      width < 340 ? [[0,'00:00'],[11,'11:00'],[23,'23:00']] : [[0,'00:00'],[6,'06:00'],[12,'12:00'],[18,'18:00'],[23,'23:00']];
+    ctx.textBaseline = 'top';
+    for (const [index,label] of ticks) {
+      ctx.textAlign = index === 0 ? 'left' : index === model.length-1 ? 'right' : 'center';
+      ctx.fillText(label,x(index),bottom+8);
+    }
+    function draw(values, ink, dash) {
+      ctx.strokeStyle = color(ink);
+      ctx.lineWidth = 2.4;
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+      ctx.setLineDash(dash);
+      ctx.beginPath();
+      values.forEach((value,index) => index === 0 ? ctx.moveTo(x(index),y(value)) : ctx.lineTo(x(index),y(value)));
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    draw(observed,'--wd-history',[]);
+    draw(model,'--wd-teal',[5,4]);
+  }
+
+  function render(followLeader = false) {
+    series = getSeries();
+    const ordered = [...series].sort((a,b) => b.total-a.total);
+    const lead = ordered[0];
+    if (followLeader) selected = lead.city;
+    const share = Math.round(100 * lead.total / ordered.reduce((sum,row) => sum + row.total, 0));
+    ranks.replaceChildren(...ordered.map(({ city, total }, i) => {
+      const li = document.createElement('li');
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'wd-row cursor-interaction';
+      btn.setAttribute('aria-pressed', String(selected === city));
+      btn.dataset.city = city;
+      const rank = document.createElement('span');
+      rank.className = 'wd-position'; rank.textContent = '#' + (i+1);
+      const label = document.createElement('span'); label.textContent = names[city];
+      const vol = document.createElement('span');
+      vol.className = 'wd-volume'; vol.textContent = fmt.format(total) + ' GB';
+      btn.append(rank,label,vol); li.append(btn);
+      return li;
+    }));
+    root.querySelectorAll('[data-marker]').forEach(node => node.classList.toggle('is-lead',Number(node.dataset.marker) === lead.city));
+    root.querySelector('[data-chart-title]').textContent = names[selected] + ' traffic outlook';
+    root.querySelector('[data-interval]').textContent = horizon.value === '7' ? 'Downloaded GB per day' : 'Downloaded GB per hour · PKT';
+    chart.setAttribute('aria-label', names[selected] + ' synthetic history and example forecast, ' + fmt.format(series[selected].total) + ' GB projected in the selected window');
+    root.querySelector('[data-candidate]').textContent = names[lead.city];
+    root.querySelector('[data-summary]').textContent = fmt.format(lead.total) + ' GB projected · ' + share + '% of demand across the three cities';
+    paint();
+  }
+
+  function applySaved(saved) {
+    if (!saved || !Object.hasOwn(profile,saved.app) || !['24','7'].includes(saved.horizon) || ![0,1,2].includes(saved.city)) return;
+    app.value = saved.app;
+    horizon.value = saved.horizon;
+    selected = saved.city;
+  }
+  function save() {
+    window.openai?.setWidgetState?.({ modelContent: { app: app.value, horizon: horizon.value, city: selected } })?.catch(() => {});
+  }
+  const saved = window.openai?.widgetState?.modelContent || window.openai?.widgetState;
+  applySaved(saved);
+  render(!saved);
+  app.addEventListener('change', () => { render(true); save(); });
+  horizon.addEventListener('change', () => { render(true); save(); });
+  ranks.addEventListener('click', event => {
+    const choice = event.target.closest('[data-city]');
+    if (!choice) return;
+    selected = Number(choice.dataset.city);
+    render();
+    ranks.querySelector('[data-city="' + selected + '"]').focus({preventScroll: true});
+    save();
+  });
+  window.addEventListener('openai:set_globals', event => {
+    const next = event.detail?.globals?.widgetState;
+    if (next) { applySaved(next.modelContent || next); render(); }
+  });
+  new ResizeObserver(paint).observe(chart);
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',paint);
+})();
+</script>

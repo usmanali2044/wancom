@@ -1,0 +1,17 @@
+node_modules/
+.git/
+dist/
+*.log
+.DS_Store
+customer-app/
+admin-portal/dist/
+customer-service/dist/
+**/android/app/build/
+**/android/build/
+**/.expo/
+coverage/
+.env
+.env.local
+*.ses
+__pycache__/
+*.pyc

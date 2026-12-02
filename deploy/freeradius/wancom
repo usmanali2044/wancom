@@ -1,0 +1,19 @@
+rest wancom {
+  connect_uri = "$ENV{WANCOM_RADIUS_API}"
+  pool {
+    start = 0
+  }
+  authenticate {
+    uri = "${..connect_uri}/internal/radius/authorize"
+    method = 'post'
+    body = 'json'
+    force_to = 'json'
+    timeout = 4
+  }
+  accounting {
+    uri = "${..connect_uri}/internal/radius/account"
+    method = 'post'
+    body = 'json'
+    timeout = 4
+  }
+}

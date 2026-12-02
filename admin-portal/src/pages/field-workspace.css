@@ -1,0 +1,38 @@
+.field-workspace { display: grid; gap: 16px; }
+.field-workspace .page-header { margin-bottom: 0; }
+.field-tabs, .field-actions, .field-results { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
+.field-tabs .ghost[aria-pressed="true"], .field-results button[aria-pressed="true"] {
+  color: var(--role-accent, var(--teal)); box-shadow: inset 0 -2px currentColor;
+}
+.field-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.field-stats > div { padding: clamp(10px, 2vw, 20px); display: grid; gap: 5px; background: var(--subtle, var(--white)); }
+.field-stats > div + div { border-left: 1px solid var(--line); }
+.field-stats span { font-size: 12px; color: var(--muted); }
+.field-stats strong { font: 800 clamp(22px, 4vw, 34px)/1 Manrope, sans-serif; }
+.field-filter { justify-self: start; }
+.field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.field-job, .field-profile { display: grid; gap: 12px; align-content: start; }
+.field-job header { display: flex; align-items: start; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.field-job h2 { margin: 5px 0 0; text-transform: capitalize; }
+.field-reference, .field-disclosure small { color: var(--teal); font-weight: 800; }
+.field-job p, .field-profile p, .field-profile h2 { margin: 0; overflow-wrap: anywhere; }
+.field-job dl { grid-template-columns: minmax(82px, 110px) minmax(0, 1fr); margin: 0; overflow-wrap: anywhere; }
+.field-workspace textarea { padding: 10px; min-height: 70px; border: 1px solid var(--line); border-radius: 8px; font: inherit; resize: vertical; }
+.field-profile fieldset { margin: 0; min-width: 0; }
+.field-checks { display: flex; flex-wrap: wrap; gap: 5px 14px; }
+.field-checks label, .field-toggle { display: flex; align-items: center; gap: 7px; min-height: 36px; text-transform: capitalize; }
+.field-areas { display: grid; max-height: 185px; overflow: auto; }
+.field-tickets { display: grid; gap: 10px; }
+.field-tickets .panel { padding: 12px 15px; }
+.field-disclosure { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px; align-items: center; width: 100%; background: transparent; border: 0; color: inherit; text-align: start; padding: 5px 0; }
+.field-disclosure > span:first-child { display: grid; gap: 4px; min-width: 0; overflow-wrap: anywhere; }
+.field-disclosure > span:first-child > span { color: var(--muted); font-size: 12px; }
+.field-ticket-detail { display: grid; gap: 10px; border-top: 1px solid var(--line); margin-top: 12px; padding-top: 12px; }
+.field-ticket-detail > p { display: grid; gap: 4px; margin: 0; padding: 9px 12px; background: var(--subtle, var(--white)); border-radius: 7px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.field-ticket-detail form button { margin-top: 8px; }
+@media (max-width: 900px) { .field-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 510px) {
+  .field-tabs > button { flex: 1 1 44%; min-height: 44px; }
+  .field-disclosure { grid-template-columns: minmax(0, 1fr) auto; }
+  .field-disclosure > svg { display: none; }
+}

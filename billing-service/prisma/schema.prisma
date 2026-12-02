@@ -1,0 +1,451 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum BillingProfileStatus {
+  active
+  disabled
+}
+
+enum InvoiceStatus {
+  draft
+  issued
+  partial
+  paid
+  overdue
+  void
+}
+
+enum InvoiceItemType {
+  package
+  addon
+  discount
+  installation
+  adjustment
+  tax
+  credit
+}
+
+enum PaymentMethod {
+  stripe
+  demo_card
+  jazzcash
+  easypaisa
+  bank_transfer
+  cash
+  cheque
+  credit
+}
+
+enum PaymentStatus {
+  initiated
+  pending
+  succeeded
+  failed
+  cancelled
+  refunded
+}
+
+enum ActorType {
+  customer
+  staff
+  system
+  service
+}
+
+enum CreditLedgerType {
+  advance_payment
+  credit_applied
+  refund
+  manual_adjustment
+}
+
+enum NotificationChannel {
+  email
+  sms
+  demo
+}
+
+enum NotificationTemplate {
+  invoice_issued
+  due_reminder
+  overdue
+  payment_success
+  payment_failed
+  service_suspended
+  service_activated
+}
+
+enum NotificationStatus {
+  queued
+  sent
+  failed
+  demo_logged
+}
+
+enum ServiceActionType {
+  activate
+  suspend
+}
+
+enum ServiceActionStatus {
+  pending
+  succeeded
+  failed
+}
+
+model BillingProfile {
+  id                 Int                  @id @default(autoincrement())
+  customerId         Int                  @unique @map("customer_id")
+  customerUsername   String               @map("customer_username") @db.VarChar(80)
+  customerName       String               @map("customer_name") @db.VarChar(120)
+  city               String?              @db.VarChar(60)
+  email              String?              @db.VarChar(120)
+  phone              String?              @db.VarChar(20)
+  whatsapp           String?              @db.VarChar(20)
+  dealerId           Int?                 @map("dealer_id")
+  branchId           Int?                 @map("branch_id")
+  dealerName         String?              @map("dealer_name") @db.VarChar(200)
+  subscriptionId     String?              @map("subscription_id") @db.VarChar(80)
+  billingDay         Int                  @default(1) @map("billing_day")
+  graceDays          Int                  @default(7) @map("grace_days")
+  creditBalance      Decimal              @default(0) @map("credit_balance") @db.Decimal(12, 2)
+  status             BillingProfileStatus @default(active)
+  lastCustomerSyncAt DateTime?            @map("last_customer_sync_at")
+  createdAt          DateTime             @default(now()) @map("created_at")
+  updatedAt          DateTime             @updatedAt @map("updated_at")
+
+  @@index([city])
+  @@index([dealerId])
+  @@index([branchId])
+  @@index([status])
+  @@map("billing_profiles")
+}
+
+model Invoice {
+  onboardingCustomerId Int? @unique @map("onboarding_customer_id")
+  id                  Int               @id @default(autoincrement())
+  invoiceNumber       String            @unique @map("invoice_number") @db.VarChar(40)
+  customerId          Int               @map("customer_id")
+  radiusUsername      String?           @map("radius_username") @db.VarChar(80)
+  subscriptionId      String?           @map("subscription_id") @db.VarChar(80)
+  dealerId            Int?              @map("dealer_id")
+  branchId            Int?              @map("branch_id")
+  dealerName          String?           @map("dealer_name") @db.VarChar(200)
+  customerName        String?           @map("customer_name") @db.VarChar(120)
+  customerWhatsapp    String?           @map("customer_whatsapp") @db.VarChar(20)
+  billingMonth        String?           @map("billing_month") @db.Char(7)
+  billingPeriodStart  DateTime          @map("billing_period_start") @db.Date
+  billingPeriodEnd    DateTime          @map("billing_period_end") @db.Date
+  issuedAt            DateTime          @default(now()) @map("issued_at")
+  dueAt               DateTime          @map("due_at")
+  graceDays           Int               @default(3) @map("grace_days")
+  subtotal            Decimal           @db.Decimal(12, 2)
+  discountTotal       Decimal           @default(0) @map("discount_total") @db.Decimal(12, 2)
+  installationTotal   Decimal           @default(0) @map("installation_total") @db.Decimal(12, 2)
+  taxTotal            Decimal           @default(0) @map("tax_total") @db.Decimal(12, 2)
+  creditApplied       Decimal           @default(0) @map("credit_applied") @db.Decimal(12, 2)
+  total               Decimal           @db.Decimal(12, 2)
+  paidAmount          Decimal           @default(0) @map("paid_amount") @db.Decimal(12, 2)
+  balanceDue          Decimal           @map("balance_due") @db.Decimal(12, 2)
+  status              InvoiceStatus     @default(issued)
+  paidAt              DateTime?         @map("paid_at")
+  notes               String?           @db.VarChar(500)
+  city                String?           @db.VarChar(60)
+  packageName         String?           @map("package_name") @db.VarChar(80)
+  radiusSuspended     Boolean           @default(false) @map("radius_suspended")
+  radiusSuspendedAt   DateTime?         @map("radius_suspended_at")
+  radiusReactivatedAt DateTime?         @map("radius_reactivated_at")
+  reminderD1Sent      Boolean           @default(false) @map("reminder_d1_sent")
+  reminderD2Sent      Boolean           @default(false) @map("reminder_d2_sent")
+  dealerRemindedAt    DateTime?         @map("dealer_reminded_at")
+  dealerReminderCount Int               @default(0) @map("dealer_reminder_count")
+  generatedBy         String            @default("cron") @map("generated_by") @db.VarChar(20)
+  createdAt           DateTime          @default(now()) @map("created_at")
+  updatedAt           DateTime          @updatedAt @map("updated_at")
+  items               InvoiceItem[]
+  payments            Payment[]
+  reminders           PaymentReminder[]
+
+  @@unique([customerId, billingPeriodStart])
+  @@index([customerId, status])
+  @@index([status, dueAt])
+  @@index([city])
+  @@index([dealerId, status])
+  @@index([branchId, status])
+  @@index([billingMonth])
+  @@map("invoices")
+}
+
+model InvoiceItem {
+  id            Int             @id @default(autoincrement())
+  invoiceId     Int             @map("invoice_id")
+  invoice       Invoice         @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  type          InvoiceItemType
+  referenceType String?         @map("reference_type") @db.VarChar(40)
+  referenceId   String?         @map("reference_id") @db.VarChar(80)
+  description   String          @db.VarChar(255)
+  quantity      Decimal         @default(1) @db.Decimal(12, 2)
+  unitAmount    Decimal         @map("unit_amount") @db.Decimal(12, 2)
+  lineTotal     Decimal         @map("line_total") @db.Decimal(12, 2)
+  metadataJson  Json?           @map("metadata_json")
+  createdAt     DateTime        @default(now()) @map("created_at")
+
+  @@index([invoiceId])
+  @@map("invoice_items")
+}
+
+model Payment {
+  id                  Int                  @id @default(autoincrement())
+  paymentNumber       String               @unique @map("payment_number") @db.VarChar(40)
+  customerId          Int                  @map("customer_id")
+  radiusUsername      String?              @map("radius_username") @db.VarChar(80)
+  dealerId            Int?                 @map("dealer_id")
+  branchId            Int?                 @map("branch_id")
+  invoiceId           Int?                 @map("invoice_id")
+  invoice             Invoice?             @relation(fields: [invoiceId], references: [id], onDelete: SetNull)
+  amount              Decimal              @db.Decimal(12, 2)
+  method              PaymentMethod
+  status              PaymentStatus        @default(initiated)
+  providerReference   String?              @map("provider_reference") @db.VarChar(120)
+  idempotencyKey      String               @unique @map("idempotency_key") @db.VarChar(120)
+  receivedAt          DateTime?            @map("received_at")
+  failureReason       String?              @map("failure_reason") @db.VarChar(255)
+  collectedByDealer   Int?                 @map("collected_by_dealer")
+  collectedByStaff    Int?                 @map("collected_by_staff")
+  collectionNotes     String?              @map("collection_notes") @db.Text
+  radiusReactivated   Boolean              @default(false) @map("radius_reactivated")
+  radiusReactivatedAt DateTime?            @map("radius_reactivated_at")
+  createdByType       ActorType            @map("created_by_type")
+  createdById         String?              @map("created_by_id") @db.VarChar(80)
+  city                String?              @db.VarChar(60)
+  createdAt           DateTime             @default(now()) @map("created_at")
+  updatedAt           DateTime             @updatedAt @map("updated_at")
+  transactions        PaymentTransaction[]
+  ledgerTransactions  BillingTransaction[]
+  advancePayment      AdvancePayment?
+
+  @@index([customerId, status])
+  @@index([invoiceId])
+  @@index([status, createdAt])
+  @@index([dealerId, receivedAt])
+  @@index([branchId, receivedAt])
+  @@map("payments")
+}
+
+model BillingTransaction {
+  id              Int      @id @default(autoincrement())
+  paymentId       Int      @map("payment_id")
+  customerId      Int      @map("customer_id")
+  dealerId        Int?     @map("dealer_id")
+  transactionType String   @map("transaction_type") @db.VarChar(30)
+  amount          Decimal  @db.Decimal(12, 2)
+  description     String   @db.Text
+  billingMonth    String?  @map("billing_month") @db.Char(7)
+  balanceBefore   Decimal? @map("balance_before") @db.Decimal(12, 2)
+  balanceAfter    Decimal? @map("balance_after") @db.Decimal(12, 2)
+  createdAt       DateTime @default(now()) @map("created_at")
+  payment         Payment  @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+
+  @@index([customerId, createdAt])
+  @@index([dealerId, createdAt])
+  @@map("transactions")
+}
+
+model PaymentReminder {
+  id             Int       @id @default(autoincrement())
+  invoiceId      Int       @map("invoice_id")
+  customerId     Int       @map("customer_id")
+  dealerId       Int?      @map("dealer_id")
+  reminderType   String    @map("reminder_type") @db.VarChar(30)
+  recipientType  String    @map("recipient_type") @db.VarChar(20)
+  recipientPhone String?   @map("recipient_phone") @db.VarChar(20)
+  channel        String    @default("email") @db.VarChar(20)
+  scheduledFor   DateTime  @map("scheduled_for") @db.Date
+  sentAt         DateTime? @map("sent_at")
+  status         String    @default("pending") @db.VarChar(20)
+  messageBody    String?   @map("message_body") @db.Text
+  retryCount     Int       @default(0) @map("retry_count")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  invoice        Invoice   @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+
+  @@index([scheduledFor, status])
+  @@index([invoiceId])
+  @@map("payment_reminders")
+}
+
+model MonthlySummary {
+  id                 Int      @id @default(autoincrement())
+  period             String   @db.Char(7)
+  dealerId           Int?     @map("dealer_id")
+  totalCustomers     Int      @default(0) @map("total_customers")
+  activeCustomers    Int      @default(0) @map("active_customers")
+  suspendedCustomers Int      @default(0) @map("suspended_customers")
+  totalInvoices      Int      @default(0) @map("total_invoices")
+  paidInvoices       Int      @default(0) @map("paid_invoices")
+  overdueInvoices    Int      @default(0) @map("overdue_invoices")
+  totalBilledPkr     Decimal  @default(0) @map("total_billed_pkr") @db.Decimal(15, 2)
+  totalCollectedPkr  Decimal  @default(0) @map("total_collected_pkr") @db.Decimal(15, 2)
+  totalPendingPkr    Decimal  @default(0) @map("total_pending_pkr") @db.Decimal(15, 2)
+  calculatedAt       DateTime @default(now()) @map("calculated_at")
+
+  @@unique([period, dealerId])
+  @@map("monthly_summaries")
+}
+
+model AdvancePayment {
+  id              Int      @id @default(autoincrement())
+  customerId      Int      @map("customer_id")
+  dealerId        Int?     @map("dealer_id")
+  paymentId       Int      @unique @map("payment_id")
+  monthsPaid      Int      @map("months_paid")
+  amountPerMonth  Decimal  @map("amount_per_month") @db.Decimal(12, 2)
+  totalAmount     Decimal  @map("total_amount") @db.Decimal(12, 2)
+  periodFrom      DateTime @map("period_from") @db.Date
+  periodTo        DateTime @map("period_to") @db.Date
+  monthsRemaining Int      @map("months_remaining")
+  createdAt       DateTime @default(now()) @map("created_at")
+  payment         Payment  @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+
+  @@index([customerId, monthsRemaining])
+  @@map("advance_payments")
+}
+
+model PaymentGatewayConfig {
+  id         Int      @id @default(autoincrement())
+  gateway    String   @unique @db.VarChar(30)
+  isActive   Boolean  @default(false) @map("is_active")
+  isTestMode Boolean  @default(true) @map("is_test_mode")
+  merchantId String?  @map("merchant_id") @db.Text
+  apiUrl     String?  @map("api_url") @db.Text
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  @@map("payment_gateway_configs")
+}
+
+model BillingSetting {
+  key       String   @id @map("setting_key") @db.VarChar(100)
+  value     String   @map("setting_value") @db.Text
+  valueType String   @default("string") @map("value_type") @db.VarChar(20)
+  updatedBy String?  @map("updated_by") @db.VarChar(80)
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("billing_settings")
+}
+
+model PaymentTransaction {
+  id                Int      @id @default(autoincrement())
+  paymentId         Int      @map("payment_id")
+  payment           Payment  @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+  eventType         String   @map("event_type") @db.VarChar(60)
+  provider          String   @db.VarChar(40)
+  providerReference String?  @map("provider_reference") @db.VarChar(120)
+  safeRequestJson   Json?    @map("safe_request_json")
+  safeResponseJson  Json?    @map("safe_response_json")
+  signatureVerified Boolean  @default(false) @map("signature_verified")
+  createdAt         DateTime @default(now()) @map("created_at")
+
+  @@index([paymentId, createdAt])
+  @@map("payment_transactions")
+}
+
+model CreditLedger {
+  id            Int              @id @default(autoincrement())
+  customerId    Int              @map("customer_id")
+  type          CreditLedgerType
+  amount        Decimal          @db.Decimal(12, 2)
+  paymentId     Int?             @map("payment_id")
+  invoiceId     Int?             @map("invoice_id")
+  reason        String?          @db.VarChar(255)
+  createdByType ActorType        @map("created_by_type")
+  createdById   String?          @map("created_by_id") @db.VarChar(80)
+  createdAt     DateTime         @default(now()) @map("created_at")
+
+  @@index([customerId, createdAt])
+  @@map("credit_ledger")
+}
+
+model NotificationLog {
+  id                Int                  @id @default(autoincrement())
+  customerId        Int                  @map("customer_id")
+  invoiceId         Int?                 @map("invoice_id")
+  channel           NotificationChannel
+  template          NotificationTemplate
+  destinationMasked String               @map("destination_masked") @db.VarChar(120)
+  status            NotificationStatus   @default(queued)
+  providerReference String?              @map("provider_reference") @db.VarChar(120)
+  safeError         String?              @map("safe_error") @db.VarChar(255)
+  createdAt         DateTime             @default(now()) @map("created_at")
+  updatedAt         DateTime             @updatedAt @map("updated_at")
+  emailDelivery     BillingEmail?
+
+  @@index([customerId, createdAt])
+  @@index([template, status])
+  @@map("notification_logs")
+}
+
+model BillingEmail {
+  id                String          @id @default(uuid()) @db.VarChar(36)
+  notificationId    Int             @unique @map("notification_id")
+  notification      NotificationLog @relation(fields: [notificationId], references: [id], onDelete: Cascade)
+  reminderId        Int?            @map("reminder_id")
+  recipient         String?         @db.VarChar(120)
+  message           String?         @db.Text
+  attempts          Int             @default(0)
+  availableAt       DateTime?       @default(now()) @map("available_at")
+  leaseToken        String?         @map("lease_token") @db.VarChar(36)
+
+  @@index([availableAt])
+  @@map("billing_emails")
+}
+
+model ServiceAction {
+  id           Int                 @id @default(autoincrement())
+  customerId   Int                 @map("customer_id")
+  action       ServiceActionType
+  reason       String              @db.VarChar(255)
+  invoiceId    Int?                @map("invoice_id")
+  status       ServiceActionStatus @default(pending)
+  attemptCount Int                 @default(0) @map("attempt_count")
+  lastError    String?             @map("last_error") @db.VarChar(500)
+  processedAt  DateTime?           @map("processed_at")
+  createdAt    DateTime            @default(now()) @map("created_at")
+  updatedAt    DateTime            @updatedAt @map("updated_at")
+
+  @@index([status, createdAt])
+  @@index([customerId, action])
+  @@map("service_actions")
+}
+
+model BillingAuditLog {
+  id               Int       @id @default(autoincrement())
+  actorType        ActorType @map("actor_type")
+  actorId          String?   @map("actor_id") @db.VarChar(80)
+  actorRole        String?   @map("actor_role") @db.VarChar(40)
+  action           String    @db.VarChar(80)
+  entityType       String    @map("entity_type") @db.VarChar(60)
+  entityId         String?   @map("entity_id") @db.VarChar(80)
+  safeMetadataJson Json?     @map("safe_metadata_json")
+  ipAddress        String?   @map("ip_address") @db.VarChar(64)
+  createdAt        DateTime  @default(now()) @map("created_at")
+
+  @@index([entityType, entityId])
+  @@index([createdAt])
+  @@map("billing_audit_logs")
+}
+
+model IdempotencyRecord {
+  id           Int      @id @default(autoincrement())
+  key          String   @unique @db.VarChar(160)
+  scope        String   @db.VarChar(80)
+  responseJson Json     @map("response_json")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@index([scope, createdAt])
+  @@map("idempotency_records")
+}

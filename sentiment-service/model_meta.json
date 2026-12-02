@@ -1,0 +1,29 @@
+{
+ "model_version": "isp-sent-v4.0.0-onnx-wordchar-calibrated",
+ "labels": [
+  "negative",
+  "neutral",
+  "positive"
+ ],
+ "topics": [
+  "billing",
+  "other",
+  "outage",
+  "package",
+  "slow_speed",
+  "support",
+  "technician"
+ ],
+ "uncertain_threshold": 0.6,
+ "high_threshold": 0.8,
+ "margin": 0.15,
+ "priority_conf_threshold": 0.7,
+ "temperature": 1.432682,
+ "best_epoch": 12,
+ "topic_C": 3.0,
+ "input": "string tensor [N, 1] named 'input' = preprocess.normalize_text(text); skip empty strings",
+ "outputs": "label [N] (string), probabilities [N, n_classes] in the label order above",
+ "sklearn_version": "1.9.1",
+ "skl2onnx_version": "1.20.0",
+ "onnx_opset": 17
+}

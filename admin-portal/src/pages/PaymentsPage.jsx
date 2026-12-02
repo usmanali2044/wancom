@@ -1,0 +1,3 @@
+import { CircleDollarSign, Construction } from 'lucide-react';
+import { PageHeader } from '../components/PageHeader.jsx';
+export function PaymentsPage(){return <><PageHeader eyebrow="Billing" title="Payments" description="This page is ready for the dedicated Payment microservice."/><section className="empty-feature"><span><CircleDollarSign/></span><Construction/><h2>Payment service is the next integration</h2><p>For now, active customers appear as <strong>paid</strong> and expired customers as <strong>unpaid</strong>. Real invoice state will come from <code>isp_payment</code>; this Admin service will not duplicate it.</p></section></>}

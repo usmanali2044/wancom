@@ -1,0 +1,41 @@
+server wancom {
+  listen {
+    type = auth
+    ipaddr = $ENV{WANCOM_RADIUS_BIND_IP}
+    port = $ENV{WANCOM_RADIUS_AUTH_PORT}
+  }
+
+  listen {
+    type = acct
+    ipaddr = $ENV{WANCOM_RADIUS_BIND_IP}
+    port = $ENV{WANCOM_RADIUS_ACCT_PORT}
+  }
+
+  authorize {
+    if (!&User-Name || !&User-Password) {
+      reject
+    }
+    update control {
+      &Auth-Type := WANCOM-PAP
+    }
+  }
+
+  authenticate {
+    Auth-Type WANCOM-PAP {
+      update control {
+        &REST-HTTP-Header := "x-radius-bridge-secret: $ENV{RADIUS_BRIDGE_SECRET}"
+      }
+      wancom
+      if (updated) {
+        ok
+      }
+    }
+  }
+
+  accounting {
+    update control {
+      &REST-HTTP-Header := "x-radius-bridge-secret: $ENV{RADIUS_BRIDGE_SECRET}"
+    }
+    wancom
+  }
+}

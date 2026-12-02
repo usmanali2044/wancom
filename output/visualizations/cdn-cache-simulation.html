@@ -1,0 +1,144 @@
+<section id="wancom-cache-simulation" data-viz-composition>
+  <h2>CDN cache placement</h2>
+  <p class="text-small text-muted cache-workload">Illustrative workload · One cache serves the selected city</p>
+  <div class="viz-controls cache-controls">
+    <label class="form-label" for="wancom-cache-site">Cache location
+      <select class="form-select" id="wancom-cache-site">
+        <option value="">No cache</option>
+        <option value="Karachi">Karachi</option>
+        <option value="Rawalpindi" selected>Rawalpindi</option>
+        <option value="Islamabad">Islamabad</option>
+      </select>
+    </label>
+    <label class="form-label" for="wancom-cache-capacity">Cache capacity
+      <select class="form-select" id="wancom-cache-capacity">
+        <option value="32">32 MB</option>
+        <option value="96" selected>96 MB</option>
+        <option value="192">192 MB</option>
+        <option value="384">384 MB</option>
+      </select>
+    </label>
+  </div>
+  <div data-viz-container></div>
+  <p class="tabular-nums" id="wancom-cache-result" aria-live="polite"></p>
+  <script type="application/json" data-viz-chart>
+    {
+      "id": "wancom-sim-traffic",
+      "title": "Traffic served from origin and cache",
+      "height": 245,
+      "columns": ["City", "From origin", "From cache"],
+      "rows": [],
+      "spec": {
+        "type": "horizontalStackedBar",
+        "x": ["From origin", "From cache"],
+        "y": "City",
+        "xLabel": "Traffic (GB)",
+        "showLegend": true,
+        "valueFormat": { "style": "decimal", "maximumFractionDigits": 2 }
+      }
+    }
+  </script>
+</section>
+<style>
+  #wancom-cache-simulation .cache-workload {
+    margin-top: calc(var(--font-size-base) * .25);
+  }
+  #wancom-cache-simulation .cache-controls {
+    margin-block: var(--font-size-base);
+  }
+  #wancom-cache-result {
+    margin-top: calc(var(--font-size-base) * .5);
+  }
+</style>
+<script type="module">
+  import { mountChart } from "https://persistent.oaistatic.com/plugins/visualize/charts/1.2.3/element.js";
+
+  const root = document.getElementById("wancom-cache-simulation");
+  const site = root.querySelector("#wancom-cache-site");
+  const capacity = root.querySelector("#wancom-cache-capacity");
+  const result = root.querySelector("#wancom-cache-result");
+  const baseConfig = JSON.parse(root.querySelector("[data-viz-chart]").textContent);
+  const gb = new Intl.NumberFormat("en", { maximumFractionDigits: 2 });
+  const percent = new Intl.NumberFormat("en", { style: "percent", maximumFractionDigits: 0 });
+
+  const sizes = [18, 15, 14, 13, 12, 12, 9, 8, 7, 6, 5, 4, 3, 2];
+
+  function createWorkload(city, count, repeatShare, seed) {
+    let state = seed;
+    const next = () => {
+      state = (Math.imul(1664525, state) + 1013904223) >>> 0;
+      return state / 4294967296;
+    };
+    const requests = Array.from({ length: count }, () => {
+      if (next() >= repeatShare) return { key: null, mb: 4 + Math.floor(next() * 13) };
+      const key = Math.floor(next() ** 2 * sizes.length);
+      return { key, mb: sizes[key] };
+    });
+    return { city, requests, total: requests.reduce((sum, request) => sum + request.mb, 0) };
+  }
+
+  const workloads = [
+    createWorkload("Karachi", 1250, 0.37, 114),
+    createWorkload("Rawalpindi", 950, 0.86, 207),
+    createWorkload("Islamabad", 730, 0.59, 305)
+  ];
+  const total = workloads.reduce((sum, workload) => sum + workload.total, 0);
+  const maxGb = Math.ceil(Math.max(...workloads.map(workload => workload.total / 1000)));
+
+  function replay(requests, capacityMb) {
+    const cache = new Map();
+    let cacheMb = 0;
+    let saved = 0;
+    let hits = 0;
+    for (const { key, mb } of requests) {
+      if (key === null || mb > capacityMb) continue;
+      if (cache.delete(key)) {
+        saved += mb;
+        hits++;
+      } else {
+        while (cacheMb + mb > capacityMb) {
+          const oldest = cache.keys().next().value;
+          cacheMb -= cache.get(oldest);
+          cache.delete(oldest);
+        }
+        cacheMb += mb;
+      }
+      cache.set(key, mb);
+    }
+    return { saved, hits };
+  }
+
+  function scenario() {
+    const selected = workloads.find(workload => workload.city === site.value);
+    const { saved, hits } = selected ? replay(selected.requests, Number(capacity.value)) : { saved: 0, hits: 0 };
+    const rows = workloads.map(workload => {
+      const localSavings = workload === selected ? saved : 0;
+      return [workload.city, (workload.total - localSavings) / 1000, localSavings / 1000];
+    });
+    const detail = selected ? " · " + percent.format(hits / selected.requests.length) + " of " + selected.city + " requests were cache hits" : "";
+    result.textContent = gb.format(saved / 1000) + " GB offloaded (" + percent.format(saved / total) + " of all traffic)" + detail;
+    return { ...baseConfig, rows, spec: { ...baseConfig.spec, xDomain: [0, maxGb] } };
+  }
+
+  function restore(state) {
+    if (!state) return;
+    if (Array.from(site.options).some(option => option.value === state.site)) site.value = state.site;
+    if (Array.from(capacity.options).some(option => option.value === state.capacity)) capacity.value = state.capacity;
+  }
+  restore(window.openai?.widgetState?.modelContent);
+  const chart = mountChart(root.querySelector("[data-viz-container]"), scenario());
+
+  function onChange() {
+    chart.config = scenario();
+    window.openai?.setWidgetState?.({
+      modelContent: { site: site.value, capacity: capacity.value },
+      privateContent: null
+    }).catch(() => {});
+  }
+  site.addEventListener("change", onChange);
+  capacity.addEventListener("change", onChange);
+  window.addEventListener("openai:set_globals", event => {
+    restore(event.detail?.globals?.widgetState?.modelContent);
+    chart.config = scenario();
+  });
+</script>

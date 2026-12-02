@@ -1,0 +1,175 @@
+services:
+  mysql:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./deploy/mysql-init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-p${MYSQL_ROOT_PASSWORD}"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    networks:
+      - wancom
+
+  sentiment-service:
+    build:
+      context: ./sentiment-service
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      SENTIMENT_SERVICE_SECRET: ${INTERNAL_SERVICE_SECRET}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+    networks:
+      - wancom
+
+  customer-service:
+    build:
+      context: ./customer-service
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+      sentiment-service:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DATABASE_URL: mysql://root:${MYSQL_ROOT_PASSWORD}@mysql:3306/isp_customer
+      JWT_SECRET: ${CUSTOMER_JWT_SECRET}
+      JWT_EXPIRES_IN: 15m
+      INTERNAL_SERVICE_SECRET: ${INTERNAL_SERVICE_SECRET}
+      SENTIMENT_SERVICE_URL: http://sentiment-service:8000
+      SENTIMENT_SERVICE_SECRET: ${INTERNAL_SERVICE_SECRET}
+      BILLING_SERVICE_URL: http://billing-service:3002
+      DEMO_GATEWAY_SECRET: ${DEMO_GATEWAY_SECRET}
+      APP_PUBLIC_URL: http://${PUBLIC_HOST}:3000
+      WHATSAPP_NUMBER: ${WHATSAPP_NUMBER:-923001234567}
+      MAIL_HOST: ${MAIL_HOST:-smtp.gmail.com}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USER: ${MAIL_USER:-}
+      MAIL_PASS: ${MAIL_PASS:-}
+      MAIL_FROM: ${MAIL_FROM:-WANCOM Support <support@wancom.pk>}
+    ports:
+      - "3000:3000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 40s
+    networks:
+      - wancom
+
+  admin-service:
+    build:
+      context: ./admin-service
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+      customer-service:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 3001
+      DATABASE_URL: mysql://root:${MYSQL_ROOT_PASSWORD}@mysql:3306/isp_admin
+      JWT_ACCESS_SECRET: ${ADMIN_JWT_ACCESS_SECRET}
+      JWT_REFRESH_SECRET: ${ADMIN_JWT_REFRESH_SECRET}
+      ACCESS_TOKEN_TTL: 15m
+      REFRESH_TOKEN_DAYS: 7
+      CUSTOMER_SERVICE_URL: http://customer-service:3000
+      BILLING_SERVICE_URL: http://billing-service:3002
+      INTERNAL_SERVICE_SECRET: ${INTERNAL_SERVICE_SECRET}
+      DEMO_GATEWAY_SECRET: ${DEMO_GATEWAY_SECRET}
+      ADMIN_PORTAL_ORIGIN: http://${PUBLIC_HOST},http://${PUBLIC_HOST}:80,https://${PUBLIC_HOST},https://${PUBLIC_HOST}:443
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+    networks:
+      - wancom
+
+  billing-service:
+    build:
+      context: ./billing-service
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+      customer-service:
+        condition: service_healthy
+      admin-service:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 3002
+      DATABASE_URL: mysql://root:${MYSQL_ROOT_PASSWORD}@mysql:3306/isp_billing
+      CUSTOMER_SERVICE_URL: http://customer-service:3000
+      ADMIN_SERVICE_URL: http://admin-service:3001
+      INTERNAL_SERVICE_SECRET: ${INTERNAL_SERVICE_SECRET}
+      DEMO_GATEWAY_SECRET: ${DEMO_GATEWAY_SECRET}
+      APP_TIMEZONE: Asia/Karachi
+      ENABLE_BILLING_JOBS: "true"
+      DEMO_MODE: ${DEMO_MODE:-false}
+      MAIL_HOST: ${MAIL_HOST:-smtp.gmail.com}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USER: ${MAIL_USER:-}
+      MAIL_PASS: ${MAIL_PASS:-}
+      MAIL_FROM: ${MAIL_FROM:-WANCOM Billing <billing@wancom.pk>}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3002/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+    networks:
+      - wancom
+
+  admin-portal:
+    build:
+      context: ./admin-portal
+      dockerfile: Dockerfile
+      args:
+        VITE_ADMIN_API_URL: /api
+    restart: unless-stopped
+    depends_on:
+      admin-service:
+        condition: service_healthy
+    networks:
+      - wancom
+
+  gateway:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    depends_on:
+      - admin-portal
+      - admin-service
+      - customer-service
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./deploy/certs:/etc/nginx/certs:ro
+    networks:
+      - wancom
+
+volumes:
+  mysql_data:
+
+networks:
+  wancom:
+    driver: bridge

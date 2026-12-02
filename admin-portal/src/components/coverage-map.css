@@ -1,0 +1,22 @@
+.coverage-map-field { min-width: 0; }
+.coverage-map-canvas {
+  height: clamp(240px, 40vw, 340px);
+  background: #dce8de;
+  border: 1px solid var(--home-line, #60776b);
+  border-radius: 12px;
+  isolation: isolate;
+  z-index: 0;
+}
+.coverage-map-canvas.leaflet-container .leaflet-control-attribution a { color: #126757; }
+.coverage-map-field > small { display: block; margin-top: 6px; }
+.coverage-coordinate-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.connection-pin { min-width: 0; display: grid; gap: 9px; }
+.connection-pin h2 { margin: 1px 0 0; font-size: 1.05rem; }
+.connection-pin > p { margin: 0; font-size: .88rem; }
+.connection-pin .connection-text-button { justify-self: start; padding-bottom: 5px; }
+.connection-pin .connection-error { font-weight: 650; }
+.dealer-coverage { margin-top: 20px; }
+.dealer-coverage details { border-top: 1px solid var(--line, #60776b); padding-block: 10px; }
+.dealer-coverage summary { cursor: pointer; font-weight: 700; }
+.dealer-coverage form { margin-top: 12px; }
+.coverage-map-loading { display: grid; place-items: center; color: #243f34; }

@@ -1,0 +1,98 @@
+import { Router } from 'express';
+import { branchBillingRouter } from './branch-billing.routes.js';
+import { asyncHandler } from '../../lib/async-handler.js';
+import { applyRoleMasking } from '../../lib/masking.js';
+import { httpError } from '../../middleware/error-handler.js';
+import { customerHistory, dashboardSummary, monthlySummary, paymentStatusReport } from './reports.service.js';
+import { prisma } from '../../db/prisma.js';
+
+export const reportsRouter = Router();
+reportsRouter.use('/branch-billing', branchBillingRouter);
+
+function scopedCities(actor) {
+  if (actor?.actorRole === 'manager') return actor.actorCities || [];
+  return null;
+}
+function scopedBranches(actor) { return actor?.actorRole === 'manager' ? (actor.actorBranchIds || []) : null; }
+const dealerRoles = ['dealer_owner', 'dealer_admin', 'billing_staff', 'support_staff', 'field_agent'];
+function scopedDealers(actor) {
+  if (dealerRoles.includes(actor?.actorRole)) return actor.actorDealerId ? [actor.actorDealerId] : [];
+  return actor?.actorDealerIds?.length ? actor.actorDealerIds : null;
+}
+
+reportsRouter.get('/dashboard', asyncHandler(async (req, res) => {
+  const cities = scopedCities(req.actor);
+  const dealers = scopedDealers(req.actor);
+  const branches = scopedBranches(req.actor);
+  if ((cities && !cities.length) || (dealers && !dealers.length) || (branches && !branches.length)) {
+    return res.json({
+      totalIssuedThisMonth: 0,
+      totalCollected: 0,
+      outstandingAmount: 0,
+      overdueAmount: 0,
+      counts: { paidCustomers: 0, partialCustomers: 0, overdueCustomers: 0 },
+      collectionsByCity: {},
+      paymentMethodBreakdown: {},
+      recentTransactions: [],
+      upcomingDue: [],
+    });
+  }
+  const summary = await dashboardSummary({ cities: cities || undefined, dealerIds: dealers || undefined, branchIds: branches || undefined });
+  res.json(applyRoleMasking(summary, req.actor?.actorRole));
+}));
+
+reportsRouter.get('/payment-status', asyncHandler(async (req, res) => {
+  if (req.actor?.actorRole === 'manager') {
+    throw httpError(403, 'Managers cannot access staff-wide payment reports');
+  }
+  const dealers = scopedDealers(req.actor);
+  const report = await paymentStatusReport({
+    ...req.query,
+    cities: req.query.city ? [req.query.city] : undefined,
+    dealerIds: dealers || undefined,
+  });
+  res.json(report);
+}));
+
+reportsRouter.get('/monthly-summary', asyncHandler(async (req, res) => {
+  const dealers = scopedDealers(req.actor);
+  const requestedDealer = req.query.dealerId ? Number(req.query.dealerId) : null;
+  if (dealers && requestedDealer && !dealers.includes(requestedDealer)) throw httpError(403, 'Dealer outside assigned scope');
+  const dealerId = requestedDealer || (dealers?.length === 1 ? dealers[0] : null);
+  res.json(await monthlySummary(req.query.period, dealerId));
+}));
+
+reportsRouter.get('/customers/:customerId/history', asyncHandler(async (req, res) => {
+  const profile = await prisma.billingProfile.findUnique({ where: { customerId: Number(req.params.customerId) } });
+  const cities = scopedCities(req.actor);
+  if (cities && profile?.city && !cities.includes(profile.city)) {
+    throw httpError(403, 'Customer outside assigned cities');
+  }
+  const dealers = scopedDealers(req.actor);
+  if (dealers && (!profile?.dealerId || !dealers.includes(profile.dealerId))) throw httpError(403, 'Customer outside assigned dealer');
+  const branches = scopedBranches(req.actor);
+  if (branches && (!profile?.branchId || !branches.includes(profile.branchId))) throw httpError(403, 'Customer outside assigned branch');
+  const history = await customerHistory(req.params.customerId);
+  res.json(applyRoleMasking(history, req.actor?.actorRole));
+}));
+
+reportsRouter.get('/notifications', asyncHandler(async (req, res) => {
+  const cities = scopedCities(req.actor);
+  const dealers = scopedDealers(req.actor);
+  const branches = scopedBranches(req.actor);
+  const where = {};
+  if (req.query.customerId) where.customerId = Number(req.query.customerId);
+  if (cities?.length || dealers?.length || branches?.length) {
+    const profiles = await prisma.billingProfile.findMany({
+      where: { ...(cities?.length ? { city: { in: cities } } : {}), ...(dealers?.length ? { dealerId: { in: dealers } } : {}), ...(branches?.length ? { branchId: { in: branches } } : {}) },
+      select: { customerId: true },
+    });
+    where.customerId = { in: profiles.map((p) => p.customerId) };
+  }
+  const items = await prisma.notificationLog.findMany({
+    where,
+    orderBy: { createdAt: 'desc' },
+    take: Math.min(Number(req.query.limit) || 50, 200),
+  });
+  res.json({ items: items.map((item) => applyRoleMasking(item, req.actor?.actorRole)) });
+}));
